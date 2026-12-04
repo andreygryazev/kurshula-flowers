@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASCII Сад · Цветы из кода</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Main full-bleed ASCII Canvas -->
+    <canvas id="scene-canvas" class="scene-canvas"></canvas>
+
+    <!-- Subtle interactive garden plot hitboxes & floating labels -->
+    <div id="garden-overlay" class="garden-overlay" aria-live="polite"></div>
+
+    <!-- Top Editorial + HUD Bar -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="brand-badge">
+          <span class="brand-glyph">✿</span>
+          <span id="hud-garden-name">Сад Куршулы</span>
+        </div>
+        <div class="hud-stats">
+          <span id="hud-day" class="stat-pill">День 1 / 9</span>
+          <span id="hud-progress-bar" class="stat-pill mono-bar">●○○○○○○○○ 1/9</span>
+          <span id="hud-dew" class="stat-pill stat-dew" title="Капли росы за уход за цветами">~ 0 росы</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mode-garden" class="ascii-btn is-active" type="button">
+          ✿ Сад
+        </button>
+        <button id="btn-mode-bouquet" class="ascii-btn" type="button">
+          ❀ Букет
+        </button>
+        <button id="btn-album" class="ascii-btn" type="button">
+          ▤ Гербарий
+        </button>
+      </div>
+    </header>
+
+    <!-- Poetic Title (like reference screenshot) -->
+    <div id="hero-title-wrap" class="hero-title-wrap">
+      <p id="hero-dedication" class="hero-dedication"></p>
+      <h1 id="hero-title" class="hero-title"></h1>
+      <p id="hero-subtitle" class="hero-subtitle"></p>
+    </div>
+
+    <!-- Bottom Action / Daily Prompt Bar -->
+    <footer class="bottom-hud">
+      <div id="daily-banner" class="daily-banner">
+        <div id="daily-banner-text" class="daily-banner-text"></div>
+        <div id="daily-banner-actions" class="daily-banner-actions"></div>
+      </div>
+      <div class="bottom-meta">
+        <span id="countdown-pill" class="meta-hint"></span>
+        <span class="meta-hint desktop-only">Нажми на цветок · Двигай мышкой для светлячков</span>
+      </div>
+    </footer>
+
+    <!-- Flower Studio / Inspection & Growing Modal -->
+    <section id="studio-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="studio-name">
+      <div class="studio-layout">
+        <div class="studio-canvas-wrap">
+          <canvas id="studio-canvas" class="studio-canvas"></canvas>
+          <div id="studio-stage-badge" class="studio-stage-badge"></div>
+        </div>
+
+        <aside class="studio-panel ascii-box">
+          <div class="panel-header">
+            <div>
+              <div id="studio-day-tag" class="panel-kicker">ДЕНЬ 01</div>
+              <h2 id="studio-name" class="panel-title">Лилии</h2>
+              <div id="studio-latin" class="panel-latin">Lilium · ASCII-букет</div>
+            </div>
+            <button id="btn-close-studio" class="ascii-btn icon-btn" type="button" aria-label="Закрыть">×</button>
+          </div>
+
+          <div class="ascii-divider"></div>
+
+          <div id="studio-grow-box" class="grow-box hidden">
+            <div class="grow-prompt" id="grow-prompt-text">Семя готово к посадке</div>
+            <div class="grow-meter">
+              <span id="grow-meter-bar" class="grow-meter-bar">○○○○○○○○○○</span>
+              <span id="grow-meter-label" class="grow-meter-label">0%</span>
+            </div>
+            <div class="grow-actions">
+              <button id="btn-nurture" class="ascii-btn primary-btn" type="button">~ Полить росой</button>
+            </div>
+          </div>
+
+          <div id="studio-info-box" class="info-box">
+            <div class="info-section">
+              <div class="info-label">ЯЗЫК ЦВЕТОВ</div>
+              <p id="studio-meaning" class="info-text"></p>
+            </div>
+            <div class="info-section">
+              <div class="info-label">ПОСЛАНИЕ</div>
+              <p id="studio-note" class="info-note"></p>
+            </div>
+          </div>
+
+          <div class="studio-controls">
+            <button id="btn-redraw" class="ascii-btn" type="button">↻ Перерисовать</button>
+            <button id="btn-sparkle" class="ascii-btn" type="button">✦ Осыпать росой</button>
+          </div>
+
+          <div class="studio-nav">
+            <button id="btn-prev-flower" class="ascii-btn" type="button">← Пред.</button>
+            <button id="btn-back-garden" class="ascii-btn" type="button">В сад</button>
+            <button id="btn-next-flower" class="ascii-btn" type="button">След. →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Herbarium / Collection Modal -->
+    <section id="album-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="album-title">
+      <div class="album-panel ascii-box">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">КОЛЛЕКЦИЯ САДА</div>
+            <h2 id="album-title" class="panel-title">Гербарий расцветающих дней</h2>
+          </div>
+          <button id="btn-close-album" class="ascii-btn icon-btn" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <div class="ascii-divider"></div>
+        <div id="album-grid" class="album-grid"></div>
+      </div>
+    </section>
+
+    <!-- Discreet Dev / Preview Panel (only visible with ?preview=1 or Shift+P) -->
+    <div id="preview-bar" class="preview-bar hidden">
+      <span class="preview-label">Предпросмотр</span>
+      <button id="btn-preview-unlock-all" class="ascii-btn mini-btn" type="button">Открыть все дни</button>
+      <button id="btn-preview-next-day" class="ascii-btn mini-btn" type="button">+1 день</button>
+      <button id="btn-preview-reset" class="ascii-btn mini-btn" type="button">Сбросить</button>
+      <button id="btn-preview-hide" class="ascii-btn mini-btn" type="button">Скрыть</button>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
